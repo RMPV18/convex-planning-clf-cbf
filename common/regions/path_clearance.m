@@ -37,7 +37,7 @@ function [A, B] = boundary_edges(p)
 A = [];  B = [];
 for r = 1:p.NumRegions + p.NumHoles
     [x, y] = boundary(p, r);
-    A = [A; x(1:end-1) y(1:end-1)]; %#ok<AGROW>
-    B = [B; x(2:end) y(2:end)];     %#ok<AGROW>
+    A = [A; x(1:end-1) y(1:end-1)];   %#ok<AGROW>
+    B = [B; x(2:end)   y(2:end)];     %#ok<AGROW>
 end
 end

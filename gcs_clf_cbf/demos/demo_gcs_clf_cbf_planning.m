@@ -25,30 +25,25 @@ obstacles = { [2 2; 4 2; 4 3; 2 3], ...                    % L-shape (part 1)
               [6 1; 8 1; 8 2; 6 2], ...                    % L-shape (part 1)
               [8 2; 8 3; 7 3; 7 2] };                      % L-shape (part 2)
 
-%% Free-space decomposition and graph
+%% Free-space decomposition (offline, given to the system as input)
+t0 = tic;
 regions = free_space_decomposition(bbox, inflate_obstacles(obstacles, margin));
 regions = sort_regions(regions, q0);
 [neighbors, A_adj] = adjacent_regions(regions);
-
 regions_cs = cell(1, numel(regions));
 for k = 1:numel(regions), regions_cs{k} = ConvexSet.polygon(regions{k}); end
+tDecomp = toc(t0);
+
+%% Planning (online): graph and shortest path
+t0 = tic;
 g = build_intersection_graph(q0, qT, regions_cs, neighbors);
-
-%% Shortest path
 spp = ShortestPathProblem(g, 's', 't');
-tic
 [path, positions, cost, info] = spp.solve(false);
-toc
-
-%% Waypoint filtering
-% Convex pieces of the (inflated) obstacles = decomposition of the
-% complement of the free regions.
-obstacles_dec = free_space_decomposition(bbox, regions);
-obstacles_cs = cellfun(@(v) ConvexSet.polygon(v), obstacles_dec, 'UniformOutput', false);
-[fil_path, fil_positions, rm_i] = path_filter(obstacles_cs, path, positions);
+tPlan = toc(t0);
+fprintf('Times: decomposition (offline) %.2f s | planning (online) %.2f s\n', tDecomp, tPlan);
 
 %% Clearance of the polygonal path from the true obstacles
-clearance = min(path_clearance(positions, obstacles), path_clearance(fil_positions, obstacles));
+clearance = path_clearance(positions, obstacles);
 fprintf('Min clearance of path and filtered path from the true obstacles: %.4f (margin %.2f)\n', ...
     clearance, margin);
 if clearance < margin - 1e-6
@@ -57,7 +52,6 @@ if clearance < margin - 1e-6
 end
 
 fprintf('Path: %s\n', strjoin(path, ' -> '));
-fprintf('Filtered Path: %s\n', strjoin(fil_path, ' -> '));
 fprintf('Relaxation cost (lower bound): %.4f\n', info.relaxation_cost);
 fprintf('Restriction cost (feasible):   %.4f\n', info.restriction_cost);
 fprintf('Optimality gap:                %.4e\n', info.optimality_gap);
@@ -86,8 +80,6 @@ text(qT(1)-0.1, qT(2)+0.1, 't','FontSize',15, 'FontWeight','bold');
 
 plot(positions(1,:), positions(2,:), '-o', 'LineWidth', 2, ...
     'Color', [0.85 0.1 0.1], 'MarkerFaceColor', [0.85 0.1 0.1]);
-plot(positions(1,rm_i), positions(2,rm_i), 'x', 'LineWidth', 2, ...
-    'Color', [0.1 0.1 0.85], 'MarkerFaceColor', [0.1 0.1 0.85]);
 xlabel('x'); ylabel('y');
 title(sprintf('Free space decomposed into %d convex regions \n\n Shortest path in GCS\n (path: %s,\n cost = %.3f)', ...
     numel(regions), strjoin(path, ' -> '), cost));
