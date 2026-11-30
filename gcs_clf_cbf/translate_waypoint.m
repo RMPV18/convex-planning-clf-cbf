@@ -41,34 +41,14 @@ end
 v = xbar - w;
 if norm(v) > 1e-12, v = v / norm(v); end
 
-cand = zeros(0, 2);  N = zeros(n, 0);  score = zeros(1, 0);
-for k = 1:numel(sets)
-    S = sets{k};
-    slack = S.b - S.A * w;
-    thr = mu + log(size(S.A, 1)) / kappa;
-    for r = find(slack < thr)'
-        nq = -S.A(r, :)';
-        cand(end+1, :) = [k r]; %#ok<AGROW>
-        N(:, end+1) = nq; %#ok<AGROW>
-        score(end+1) = v' * nq; %#ok<AGROW>
-    end
+[tau, ok] = ray_search(w, v, sets, phi, mu);
+if ok
+    g = w + tau * v;
+    info = struct('tau', tau, 'direction', v, 'facetSet', 0, ...
+        'facetRow', 0, 'fallback', false, 'margin', phi(g));
+    return
 end
-[~, order] = sort(score, 'descend');
-if size(N, 2) > 1                               % corner: bisector of the active normals
-    nb = sum(N, 2);
-    if norm(nb) > 1e-9
-        N(:, end+1) = nb / norm(nb);  cand(end+1, :) = [0 -1];  order(end+1) = size(N, 2);
-    end
-end
-for c = order
-    [tau, ok] = ray_search(w, N(:, c), sets, phi, mu);
-    if ok
-        g = w + tau * N(:, c);
-        info = struct('tau', tau, 'direction', N(:, c), 'facetSet', cand(c, 1), ...
-            'facetRow', cand(c, 2), 'fallback', false, 'margin', phi(g));
-        return
-    end
-end
+
 
 % Fallback: direction to the Chebyshev centre of the intersection.
 Aall = cell2mat(cellfun(@(S) S.A, sets(:), 'UniformOutput', false));
@@ -113,6 +93,7 @@ end
 tbest = (a + b) / 2;
 ok = f(tbest) >= mu;
 tau = NaN;
+if tbest < 0, ok = false; end
 if ~ok, return; end
 lo = 0;  hi = tbest;                            % f increasing on [0, tbest]
 for it = 1:80

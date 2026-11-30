@@ -94,6 +94,7 @@ P = uniquetol(P(in, :), 1e-9, 'ByRows', true);
 if size(P, 1) < 2
     error('build_safe_chain:facet', 'Consecutive regions do not share a facet.');
 end
+
 d = P(end, :) - P(1, :);
 [~, i1] = min(P * d');  [~, i2] = max(P * d');
 F = P([i1 i2], :);
