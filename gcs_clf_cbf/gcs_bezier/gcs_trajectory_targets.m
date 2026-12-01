@@ -1,9 +1,9 @@
-function [targets, info, time] = gcs_trajectory_targets(chain, q, qT, P)
+function [targets, info, time, sig] = gcs_trajectory_targets(chain, q, qT, P)
 %GCS_TRAJECTORY_TARGETS  Secondary version: waypoints of a safe-set chain
 %   obtained by intersecting a GCS trajectory (GcsMotionPlanner) with the
 %   q_hat hyperplanes, then turned into targets as in the main version.
 %
-%   [targets, info, time] = gcs_trajectory_targets(chain, q, qT, P)
+%   [targets, info, time, sig] = gcs_trajectory_targets(chain, q, qT, P)
 %
 %   chain   build_safe_chain output along the GCS region sequence
 %   q       K x n samples of the GCS trajectory (info.trajectory.sample.q),
@@ -18,12 +18,12 @@ function [targets, info, time] = gcs_trajectory_targets(chain, q, qT, P)
 %   interpolation between samples; the entry sample itself if the
 %   trajectory starts inside S_{i+1}). Waypoints are monotone in time.
 %   Target: translate_waypoint(w_i, w_{i+1}, {S_i, S_{i+1}}, mu, kappa), the
-%   same translation along n_qhat as the main version (the GCS trajectory
-%   touches the obstacle corners, so w_i itself has no margin there).
+%   same translation as the main version (along w_i -> w_{i+1}; the GCS
+%   trajectory touches the obstacle corners, so w_i has no margin there).
 %
 %   info(i): sample (entry index), qhat (row of S_{i+1}), waypoint, and the
-%   translate_waypoint fields (tau, direction, facetSet, facetRow, fallback,
-%   margin).
+%   translate_waypoint fields (tau, direction, fallback, relaxed, mu,
+%   margin);  sig: 1 x (N-1) jump thresholds sigma mu_i/mu (chain_targets).
 
 t0 = tic;
 N = numel(chain.sets);  [K, n] = size(q);
@@ -48,18 +48,18 @@ for i = 1:N-1
     ks(i) = ke;  qs(i) = qh;  k0 = ke;
 end
 targets = zeros(n, N);
-info = struct('sample', {}, 'qhat', {}, 'waypoint', {}, 'tau', {}, 'direction', {}, ...
-    'facetSet', {}, 'facetRow', {}, 'fallback', {}, 'margin', {});
+sig = zeros(1, N-1);
 for i = 1:N-1
     if i < N-1, xbar = Wp(:, i+1); else, xbar = qT(:); end
     [targets(:, i), ti] = translate_waypoint(Wp(:, i), xbar, chain.sets([i i+1]), P.mu, P.kappa);
     info(i) = struct('sample', ks(i), 'qhat', qs(i), 'waypoint', Wp(:, i), 'tau', ti.tau, ...
-        'direction', ti.direction, 'facetSet', ti.facetSet, 'facetRow', ti.facetRow, ...
-        'fallback', ti.fallback, 'margin', ti.margin);
+        'direction', ti.direction, 'fallback', ti.fallback, 'relaxed', ti.relaxed, ...
+        'mu', ti.mu, 'margin', ti.margin); %#ok<AGROW>
+    sig(i) = P.sigma * ti.mu / P.mu;
 end
 targets(:, N) = qT(:);
 info(N) = struct('sample', K, 'qhat', 0, 'waypoint', qT(:), 'tau', 0, 'direction', zeros(n, 1), ...
-    'facetSet', 0, 'facetRow', 0, 'fallback', false, ...
+    'fallback', false, 'relaxed', false, 'mu', P.mu, ...
     'margin', lse_cbf(qT(:), chain.sets{N}.A, chain.sets{N}.b, P.kappa));
 time = toc(t0);
 end

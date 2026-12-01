@@ -1,21 +1,22 @@
-%% DEMO_GCS_CLF_CBF_PLANNING  Planning stage of the GCS + CLF-CBF pipeline.
+%% DEMO_GCS_CLF_CBF_PLANNING  Decomposition and planning stages of the GCS + CLF-CBF pipeline.
 % 1. Decompose the free space of [0,10]^2 into convex regions
-%    (free_space_decomposition), sort them from q0 and find adjacencies.
+%    (free_space_decomposition, obstacles NOT inflated: safety is required
+%    up to the obstacle boundaries; short obstacle edges enveloped,
+%    minEdge), sort them from q0, find adjacencies and the FIRI bridge of
+%    every adjacent pair (firi_bridge_table).
 % 2. Build the intersection graph (build_intersection_graph): one vertex per
 %    pair of adjacent regions, so the SPP in GCS returns the crossing
 %    points between consecutive regions of a minimum-length path.
-% 3. Remove waypoints that do not touch an obstacle (path_filter).
-% Obstacles are inflated by `margin` (inflate_obstacles) before the
-% decomposition, so the path and the CBF safe sets keep that clearance
-% from the true obstacles.
+% 3. Safe-set chain along the region sequence (build_safe_chain).
+% Check: the planned polyline does not cross an obstacle interior
+% (path_clearance >= 0; it touches obstacle corners, distance 0, since
+% nothing is inflated).
 % Requires: YALMIP + a conic solver, Optimization Toolbox (linprog).
 
 clear; clc;
 
 q0 = [0.1; 0.2];
 qT = [9.9; 9.9];
-margin = 0.25;     % clearance from the true obstacles (planning and CBF safe sets)
-
 bbox = [0 0; 10 0; 10 10; 0 10];
 obstacles = { [2 2; 4 2; 4 3; 2 3], ...                    % L-shape (part 1)
               [3 3; 3 5; 2 5; 2 3], ...                    % L-shape (part 2)
@@ -25,62 +26,45 @@ obstacles = { [2 2; 4 2; 4 3; 2 3], ...                    % L-shape (part 1)
               [6 1; 8 1; 8 2; 6 2], ...                    % L-shape (part 1)
               [8 2; 8 3; 7 3; 7 2] };                      % L-shape (part 2)
 
-%% Free-space decomposition (offline, given to the system as input)
+minEdge = 0.1;                                  % vertex envelope of obstacle edges shorter than minEdge
+
+%% Decomposition (offline, given to the system as input)
 t0 = tic;
-regions = free_space_decomposition(bbox, inflate_obstacles(obstacles, margin));
-regions = sort_regions(regions, q0);
-[neighbors, A_adj] = adjacent_regions(regions);
-regions_cs = cell(1, numel(regions));
-for k = 1:numel(regions), regions_cs{k} = ConvexSet.polygon(regions{k}); end
+regions = sort_regions(free_space_decomposition(bbox, obstacles, minEdge), q0);
+neighbors = adjacent_regions(regions);
+regions_cs = cellfun(@(v) ConvexSet.polygon(v), regions, 'UniformOutput', false);
+pieces = convex_obstacle_pieces(obstacles);
+firiTable = firi_bridge_table(regions, neighbors, pieces);
 tDecomp = toc(t0);
 
-%% Planning (online): graph and shortest path
+%% Planning (online): graph, shortest path, safe-set chain
 t0 = tic;
 g = build_intersection_graph(q0, qT, regions_cs, neighbors);
-spp = ShortestPathProblem(g, 's', 't');
-[path, positions, cost, info] = spp.solve(false);
+[path, positions, cost, info] = ShortestPathProblem(g, 's', 't').solve(false);
+seq = intersection_path_regions(path, regions_cs, q0, qT);
+chain = build_safe_chain(regions, seq, pieces, struct(), firiTable);
 tPlan = toc(t0);
 fprintf('Times: decomposition (offline) %.2f s | planning (online) %.2f s\n', tDecomp, tPlan);
 
-%% Clearance of the polygonal path from the true obstacles
 clearance = path_clearance(positions, obstacles);
-fprintf('Min clearance of path and filtered path from the true obstacles: %.4f (margin %.2f)\n', ...
-    clearance, margin);
-if clearance < margin - 1e-6
-    warning('demo_gcs_clf_cbf_planning:clearance', ...
-        'Path clearance %.4f is below the margin %.2f.', clearance, margin);
+fprintf('Distance of the planned polyline to the obstacles: %.4f (-1 = crosses an obstacle)\n', clearance);
+if clearance < 0
+    warning('demo_gcs_clf_cbf_planning:collision', 'The planned polyline crosses an obstacle.');
 end
-
-fprintf('Path: %s\n', strjoin(path, ' -> '));
+fprintf('Path: %s | regions %s\n', strjoin(path, ' -> '), mat2str(seq));
 fprintf('Relaxation cost (lower bound): %.4f\n', info.relaxation_cost);
 fprintf('Restriction cost (feasible):   %.4f\n', info.restriction_cost);
 fprintf('Optimality gap:                %.4e\n', info.optimality_gap);
 
-%% Plot
-figure; hold on; axis equal;
-centroids = zeros(numel(regions), 2);
-for k = 1:numel(regions)
-    fill(regions{k}(:,1), regions{k}(:,2), rand(1,3), 'FaceAlpha',0.6,'EdgeColor','k');
-    centroids(k,:) = mean(regions{k},1);
-    text(centroids(k,1), centroids(k,2), num2str(k));
-end
-for k = 1:numel(obstacles)
-    fill(obstacles{k}(:,1), obstacles{k}(:,2), [0 0 0]);
-end
-for i = 1:numel(regions)
-    for j = neighbors{i}
-        plot(centroids([i j],1), centroids([i j],2), 'white');
-    end
-end
-
-plot(q0(1), q0(2), 'ko', 'MarkerFaceColor', 'k');
-plot(qT(1), qT(2), 'ko', 'MarkerFaceColor', 'k');
-text(q0(1)-0.1, q0(2)+0.1, 's','FontSize',15, 'FontWeight', 'bold');
-text(qT(1)-0.1, qT(2)+0.1, 't','FontSize',15, 'FontWeight','bold');
-
-plot(positions(1,:), positions(2,:), '-o', 'LineWidth', 2, ...
-    'Color', [0.85 0.1 0.1], 'MarkerFaceColor', [0.85 0.1 0.1]);
-xlabel('x'); ylabel('y');
-title(sprintf('Free space decomposed into %d convex regions \n\n Shortest path in GCS\n (path: %s,\n cost = %.3f)', ...
-    numel(regions), strjoin(path, ' -> '), cost));
-
+%% Plot: all regions (grey), the sequence in colour, FIRI bridges dashed
+figure('Color', 'w');
+seqV = cellfun(@(S) polytope_vertices_2d(S.A, S.b), chain.sets, 'UniformOutput', false);
+isBridge = strcmp(chain.kind, 'bridge');
+labels = cell(1, numel(seqV));
+labels(~isBridge) = num2cell(seq);
+plot_safe_chain(obstacles, seqV, struct('others', {regions(setdiff(1:numel(regions), seq))}, ...
+    'dashed', isBridge, 'labels', {labels}, 'crossings', positions, 'q0', q0, 'qT', qT, ...
+    'box', [0 10 0 10]));
+xlabel('x');  ylabel('y');
+title(sprintf('%d regions; sequence %s (dashed: FIRI bridges); cost %.3f', ...
+    numel(regions), mat2str(seq), cost));

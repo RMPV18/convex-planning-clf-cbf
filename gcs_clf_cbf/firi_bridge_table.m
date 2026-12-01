@@ -15,7 +15,7 @@ function T = firi_bridge_table(regionsV, neighbors, obstacles, firiOpts)
 %              built exactly as build_safe_chain builds the bridge of the
 %              crossing R_i -> R_j
 %   T.nSets    number of sets;  T.time  wall-clock time
-%   Pass T to build_safe_chain(..., 'firi', firiOpts, T) to look the
+%   Pass T to build_safe_chain(..., firiOpts, T) to look the
 %   bridges of a planned path up instead of computing them.
 
 if nargin < 4, firiOpts = struct(); end
@@ -24,7 +24,7 @@ K = numel(regionsV);
 T = struct('bridges', {cell(K)}, 'nSets', 0, 'time', 0);
 for i = 1:K
     for j = neighbors{i}(neighbors{i} > i)
-        c = build_safe_chain(regionsV, [i j], obstacles, 'firi', firiOpts);
+        c = build_safe_chain(regionsV, [i j], obstacles, firiOpts);
         T.bridges{i, j} = struct('A', c.sets{2}.A, 'b', c.sets{2}.b, 'V', c.bridgesV{1}, 'firi', c.firi{1});
         T.nSets = T.nSets + 1;
     end

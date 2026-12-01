@@ -76,8 +76,11 @@ for it = 1:opts.maxIter
     bh = zeros(n, No);  dist = inf(1, No);  Ut = cell(1, No);
     for i = 1:No
         Ut{i} = (obstacles{i} - d') * Li';
-        [bi, ~, flag] = quadprog(2 * eye(n), zeros(n, 1), [Vt; -Ut{i}], ...
-            [ones(size(Vt, 1), 1); -ones(size(Ut{i}, 1), 1)], [], [], [], [], [], qpo);
+        G = [Vt; -Ut{i}];  g = [ones(size(Vt, 1), 1); -ones(size(Ut{i}, 1), 1)];
+        [bi, ~, flag] = quadprog(2 * eye(n), zeros(n, 1), G, g, [], [], [], [], [], qpo);
+        % Iteration limit (flag 0) on a near-touching obstacle: any feasible b
+        % still gives a valid separating plane (only less than maximal).
+        if flag == 0 && ~isempty(bi) && max(G * bi - g) <= 1e-9, flag = 1; end
         if flag ~= 1
             error('firi_polytope:separation', ...
                 'No hyperplane separates the seed from obstacle %d (quadprog flag %d): the seed is not obstacle-free.', i, flag);

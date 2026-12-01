@@ -5,50 +5,45 @@ function [g, info] = translate_waypoint(w, xbar, sets, mu, kappa)
 %   [g, info] = translate_waypoint(w, xbar, sets, mu, kappa)
 %
 %   w      n x 1 planned waypoint (typically on a facet of the sets)
-%   xbar   n x 1 waypoint to be reached after w (the after-next waypoint)
+%   xbar   n x 1 waypoint to be reached after w (next crossing point or goal)
 %   sets   cell of struct A, b (unit rows), e.g. {S_i, S_{i+1}}
-%   mu     required margin: h_S(g) >= mu for every S in sets (LSE CBF)
+%   mu     required margin: phi(g) = min_S h_S(g) >= mu (LSE CBFs)
 %   kappa  LSE sharpness (safe_chain_params)
 %
-%   g = w + tau * n_qhat, adapting Matias & Silvestre Eqs. 30-33 and 42-44:
-%   - reference direction v = (xbar - w)/|xbar - w| (Eq. 30 uses the normal
-%     of the half-space containing x_bar; here the target to reach is a point
-%     inside a bounded set, so the direction to it is used);
-%   - candidate half-spaces q: facets of the sets that w lies on or near
-%     (slack < mu + ln(m)/kappa), with inward unit normal n_q; they are tried
-%     in decreasing alignment v'n_q (Eqs. 32-33 select the facet whose
-%     normal is better aligned with the reference direction);
-%   - tau = smallest tau >= 0 with min_S h_S(w + tau n_q) >= mu (Eqs. 42-44
-%     with the synergy gap mu; h_S is concave, so along the ray the feasible
-%     tau form an interval, found by golden-section + bisection).
-%   If no candidate normal admits a feasible tau (w at a corner where a
-%   single normal leaves the sets before reaching the margin), the bisector
-%   of the candidate normals is tried (info.facetRow = -1), then the
-%   direction towards the Chebyshev centre of the intersection
-%   (info.fallback = true).
+%   g = w + tau v with the smallest tau >= 0 reaching the margin:
+%   1. v = (xbar - w)/|xbar - w|: g lies on the planned polyline w -> xbar,
+%      as close to w as the margin allows (Matias & Silvestre Eqs. 42-44
+%      with the synergy gap mu; phi is concave, so along a ray the
+%      feasible tau form an interval: golden section for its maximiser,
+%      then bisection on the increasing part).
+%   2. If xbar = w, or the ray along v leaves the intersection before reaching mu, the
+%      ray towards the Chebyshev centre x_c of the intersection is used
+%      (info.fallback = true).
+%   3. If phi(x_c) < mu (the intersection is too thin for mu), the margin
+%      is relaxed to mu_eff = phi(x_c) and g = x_c (tau = |x_c - w|: no
+%      search, phi(g) = mu_eff exactly; info.relaxed = true, warning); the
+%      tracker must then use a jump threshold sigma_i < mu_eff
+%      (chain_targets: sigma mu_eff/mu).
 %
-%   info: tau, direction, facetSet / facetRow (the selected q_hat; 0 / -1 for
-%   the bisector, 0 / 0 for the fallback), fallback, margin (min_S h_S(g)).
+%   info: tau, direction (v used), fallback, relaxed, mu (margin enforced,
+%   mu_eff if relaxed), margin (phi(g)).
 
 w = w(:);  xbar = xbar(:);  n = numel(w);
 phi = @(p) min(cellfun(@(S) lse_cbf(p, S.A, S.b, kappa), sets));
+mk = @(tau, d, fb, rl, m) struct('tau', tau, 'direction', d, 'fallback', fb, ...
+    'relaxed', rl, 'mu', m, 'margin', phi(w + tau * d));
 if phi(w) >= mu
-    g = w;
-    info = struct('tau', 0, 'direction', zeros(n, 1), 'facetSet', 0, 'facetRow', 0, ...
-        'fallback', false, 'margin', phi(w));
-    return
+    g = w;  info = mk(0, zeros(n, 1), false, false, mu);  return
 end
 v = xbar - w;
-if norm(v) > 1e-12, v = v / norm(v); end
-
-[tau, ok] = ray_search(w, v, sets, phi, mu);
+ok = norm(v) > 1e-9;                            % xbar = w: no direction, use the fallback
 if ok
-    g = w + tau * v;
-    info = struct('tau', tau, 'direction', v, 'facetSet', 0, ...
-        'facetRow', 0, 'fallback', false, 'margin', phi(g));
-    return
+    v = v / norm(v);
+    [tau, ok] = ray_search(w, v, sets, phi, mu);
 end
-
+if ok
+    g = w + tau * v;  info = mk(tau, v, false, false, mu);  return
+end
 
 % Fallback: direction to the Chebyshev centre of the intersection.
 Aall = cell2mat(cellfun(@(S) S.A, sets(:), 'UniformOutput', false));
@@ -58,22 +53,30 @@ lpo = optimoptions('linprog', 'Display', 'off');
 if flag ~= 1
     error('translate_waypoint:empty', 'The safe sets have no common interior.');
 end
-d = xc(1:n) - w;
-[tau, ok] = ray_search(w, d / norm(d), sets, phi, mu);
-if ~ok
-    error('translate_waypoint:margin', ...
-        'No point of the intersection reaches the margin mu = %.3g (max %.3g): reduce mu or increase kappa.', ...
-        mu, phi(xc(1:n)));
+xc = xc(1:n);
+d = (xc - w) / max(norm(xc - w), eps);       % 0 if x_c = w
+pc = phi(xc);
+if pc < mu                                      % too thin: relax mu to phi(x_c), target x_c itself
+    if pc <= 0
+        error('translate_waypoint:margin', ['The LSE safe sets have no common point ' ...
+            '(phi(x_c) = %.3g): increase kappa.'], pc);
+    end
+    warning('translate_waypoint:relaxed', ['Intersection too thin for mu = %.3g: ' ...
+        'margin relaxed to phi(x_c) = %.3g.'], mu, pc);
+    g = xc;  info = mk(norm(xc - w), d, true, true, pc);  return
 end
-g = w + tau * d / norm(d);
-info = struct('tau', tau, 'direction', d / norm(d), 'facetSet', 0, 'facetRow', 0, ...
-    'fallback', true, 'margin', phi(g));
+[tau, ok] = ray_search(w, d, sets, phi, mu);
+assert(ok, 'translate_waypoint:ray', 'Ray to the Chebyshev centre misses the margin %.3g.', mu);
+g = w + tau * d;
+info = mk(tau, d, true, false, mu);
 end
 
 % =========================================================================
 function [tau, ok] = ray_search(w, d, sets, phi, mu)
-% Smallest tau >= 0 with phi(w + tau d) >= mu; phi concave along the ray.
-tmax = inf;                                     % the ray leaves every set
+% Smallest tau in [0, tmax] with phi(w + tau d) >= mu; phi concave along
+% the ray; tmax = exit of the ray from the intersection (tau >= 0 by
+% construction: the search interval starts at 0).
+tmax = inf;
 for k = 1:numel(sets)
     ad = sets{k}.A * d;  sl = sets{k}.b - sets{k}.A * w;
     pos = ad > 1e-12;
@@ -93,7 +96,6 @@ end
 tbest = (a + b) / 2;
 ok = f(tbest) >= mu;
 tau = NaN;
-if tbest < 0, ok = false; end
 if ~ok, return; end
 lo = 0;  hi = tbest;                            % f increasing on [0, tbest]
 for it = 1:80
