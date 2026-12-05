@@ -8,7 +8,7 @@
 % Requires: YALMIP + a conic solver, Optimization Toolbox.
 
 clear; clc;
-tech = 'online_firi';   % main | main_od | online_firi | gcs_bezier
+tech = 'main';   % main | main_od | online_firi | gcs_bezier
 k = 1;
 
 here = fileparts(mfilename('fullpath'));

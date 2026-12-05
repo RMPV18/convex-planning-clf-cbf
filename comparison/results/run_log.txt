@@ -1,0 +1,204 @@
+startup_local: path set from C:\Users\Rmssp\Projects\convex-planning-clf-cbf
+TBB Warning: The number of workers is currently limited to 0. The request for 11 workers is ignored. Further requests for more workers will be silently ignored until the limit changes.
+
+[Warning: No start produced a collision-free path (4 segment/obstacle violations).] 
+[> In dcp_polygon_planner (line 44)
+In compare_track (line 87)
+In run_comparison (line 49)] 
+scenario_slalom: success 6/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 plan-infeasible, DCP-PID L2 plan-infeasible, DCP-PID L3 plan-infeasible
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.0125.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.0102.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.00894.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.012.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: No start produced a collision-free path (2 segment/obstacle violations).] 
+[> In dcp_polygon_planner (line 44)
+In compare_track (line 87)
+In run_comparison (line 49)] 
+scenario_needles: success 6/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 plan-infeasible, DCP-PID L2 plan-infeasible, DCP-PID L3 plan-infeasible
+startup_local: path set from C:\Users\Rmssp\Projects\convex-planning-clf-cbf
+scenario_trap: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.1.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.1.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: No start produced a collision-free path (6 segment/obstacle violations).] 
+[> In dcp_polygon_planner (line 44)
+In compare_track (line 87)
+In run_comparison (line 49)] 
+scenario_gap25: success 6/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 UNSAFE, DCP-PID L2 UNSAFE, DCP-PID L3 UNSAFE
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.152.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.152.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+scenario_gap40: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+scenario_open: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.0298.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.0344.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_10401: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: No start produced a collision-free path (1 segment/obstacle violations).] 
+[> In dcp_polygon_planner (line 44)
+In compare_track (line 87)
+In run_comparison (line 49)] 
+map_10402: success 6/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 plan-infeasible, DCP-PID L2 plan-infeasible, DCP-PID L3 plan-infeasible
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.157.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.164.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_10403: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.158.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.0922.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_10801: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+map_10802: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Verification beyond tol 1.0e-06: containment 1.78e-15, continuity 1.45e-06, velocity -1.71e-07, boundary 0.00e+00/0.00e+00, min hdot 1.00e-01.] 
+[> In GcsMotionPlanner/verify (line 315)
+In GcsMotionPlanner/extract_trajectory (line 276)
+In GcsMotionPlanner/solve (line 113)
+In compare_track (line 117)
+In run_comparison (line 49)] 
+map_10803: success 7/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 plan-infeasible, GCS-PID L2 ok, GCS-PID L3 UNSAFE, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.12.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.178.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_20401: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+map_20402: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.195.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.174.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_20403: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.155.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.095.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_20801: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.171.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.132.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_20802: success 8/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 UNSAFE, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Verification beyond tol 1.0e-06: containment 1.78e-15, continuity 1.05e-06, velocity 2.40e-07, boundary 0.00e+00/0.00e+00, min hdot 2.15e-01.] 
+[> In GcsMotionPlanner/verify (line 315)
+In GcsMotionPlanner/extract_trajectory (line 276)
+In GcsMotionPlanner/solve (line 113)
+In compare_track (line 117)
+In run_comparison (line 49)] 
+map_20803: success 8/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 plan-infeasible, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+map_30401: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+map_30402: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Verification beyond tol 1.0e-06: containment 2.03e-15, continuity 3.03e-06, velocity 1.30e-06, boundary 0.00e+00/0.00e+00, min hdot 1.00e-01.] 
+[> In GcsMotionPlanner/verify (line 315)
+In GcsMotionPlanner/extract_trajectory (line 276)
+In GcsMotionPlanner/solve (line 113)
+In compare_track (line 117)
+In run_comparison (line 49)] 
+map_30403: success 8/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 plan-infeasible, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.133.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.139.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.187.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_30801: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.121.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+[Warning: Intersection too thin for mu = 0.2: margin relaxed to phi(x_c) = 0.116.] 
+[> In translate_waypoint (line 64)
+In chain_targets (line 32)
+In compare_track (line 78)
+In run_comparison (line 49)] 
+map_30802: success 9/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 ok, GCS-PID L3 ok, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+[Warning: Verification beyond tol 1.0e-06: containment 1.78e-15, continuity 6.26e-06, velocity 2.68e-06, boundary 0.00e+00/0.00e+00, min hdot 3.27e-01.] 
+[> In GcsMotionPlanner/verify (line 315)
+In GcsMotionPlanner/extract_trajectory (line 276)
+In GcsMotionPlanner/solve (line 113)
+In compare_track (line 117)
+In run_comparison (line 49)] 
+map_30803: success 7/9 | GCS-CLF-CBF L1 ok, GCS-CLF-CBF L2 ok, GCS-CLF-CBF L3 ok, GCS-PID L1 ok, GCS-PID L2 UNSAFE, GCS-PID L3 UNSAFE, DCP-PID L1 ok, DCP-PID L2 ok, DCP-PID L3 ok
+Battery finished; run report_comparison for the statistics.
